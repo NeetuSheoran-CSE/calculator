@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <style>
+    :root[data-theme="light"] {
+      --bg-gradient: linear-gradient(135deg, #e0e7ff, #fce7f3, #d1fae5);
+      --orb1: #a5b4fc;
+      --orb2: #fbcfe8;
+      --orb3: #6ee7b7;
+      --calc-bg: rgba(255, 255, 255, 0.65);
+      --calc-border: rgba(255, 255, 255, 0.9);
+      --calc-shadow: 0 8px 40px rgba(139,92,246,0.12), 0 2px 8px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+      --display-bg: rgba(255, 255, 255, 0.7);
+      --display-border: rgba(200, 190, 255, 0.4);
+      --display-shadow: inset 0 2px 6px rgba(139,92,246,0.06);
+      --expr-color: #a78bfa;
+      --main-color: #3730a3;
+      --btn-num-bg: #ffffff;
+      --btn-num-color: #3730a3;
+      --btn-num-border: rgba(199,210,254,0.8);
+      --btn-num-shadow: 0 2px 8px rgba(139,92,246,0.08);
+      --btn-op-bg: linear-gradient(145deg, #ede9fe, #ddd6fe);
+      --btn-op-color: #5b21b6;
+      --btn-op-border: rgba(167,139,250,0.4);
+      --btn-clear-bg: linear-gradient(145deg, #ffe4e6, #fecdd3);
+      --btn-clear-color: #be123c;
+      --btn-clear-border: rgba(251,113,133,0.35);
+      --btn-special-bg: linear-gradient(145deg, #d1fae5, #a7f3d0);
+      --btn-special-color: #065f46;
+      --btn-special-border: rgba(52,211,153,0.35);
+      --toggle-bg: rgba(255,255,255,0.7);
+      --toggle-border: rgba(167,139,250,0.4);
+      --toggle-color: #5b21b6;
+      --toggle-hover: rgba(237,233,254,0.8);
+      --ripple: rgba(139,92,246,0.2);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      --orb1: #7c3aed;
+      --orb2: #06b6d4;
+      --orb3: #f43f5e;
+      --calc-bg: rgba(255, 255, 255, 0.07);
+      --calc-border: rgba(255, 255, 255, 0.18);
+      --calc-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+      --display-bg: rgba(0, 0, 0, 0.35);
+      --display-border: rgba(255,255,255,0.1);
+      --display-shadow: none;
+      --expr-color: rgba(255,255,255,0.45);
+      --main-color: #ffffff;
+      --btn-num-bg: rgba(255,255,255,0.1);
+      --btn-num-color: #ffffff;
+      --btn-num-border: rgba(255,255,255,0.12);
+      --btn-num-shadow: none;
+      --btn-op-bg: rgba(124,58,237,0.55);
+      --btn-op-color: #e0d4ff;
+      --btn-op-border: rgba(167,139,250,0.35);
+      --btn-clear-bg: rgba(244,63,94,0.45);
+      --btn-clear-color: #fecdd3;
+      --btn-clear-border: rgba(244,63,94,0.35);
+      --btn-special-bg: rgba(6,182,212,0.3);
+      --btn-special-color: #a5f3fc;
+      --btn-special-border: rgba(6,182,212,0.3);
+      --toggle-bg: rgba(255,255,255,0.1);
+      --toggle-border: rgba(255,255,255,0.2);
+      --toggle-color: #e0d4ff;
+      --toggle-hover: rgba(255,255,255,0.18);
+      --ripple: rgba(255,255,255,0.2);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-gradient);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s ease;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.4s ease;
+    }
+    .orb1 { width: 350px; height: 350px; background: var(--orb1); top: -100px; left: -80px; }
+    .orb2 { width: 300px; height: 300px; background: var(--orb2); bottom: -80px; right: -80px; }
+    .orb3 { width: 250px; height: 250px; background: var(--orb3); top: 50%; left: 55%; transform: translate(-50%,-50%); }
+
+    .calc {
+      background: var(--calc-bg);
+      border: 1px solid var(--calc-border);
+      border-radius: 28px;
+      padding: 26px;
+      width: 320px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--calc-shadow);
+      position: relative;
+      z-index: 2;
+      transition: background 0.4s, border 0.4s, box-shadow 0.4s;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .theme-btn {
+      background: var(--toggle-bg);
+      border: 1px solid var(--toggle-border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--toggle-color);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, color 0.2s;
+      backdrop-filter: blur(8px);
+    }
+    .theme-btn:hover { background: var(--toggle-hover); }
+    .theme-btn .icon { font-size: 15px; }
+
+    .display {
+      background: var(--display-bg);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border: 1px solid var(--display-border);
+      min-height: 94px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+      box-shadow: var(--display-shadow);
+      transition: background 0.4s, border 0.4s;
+    }
+
+    .display .expr {
+      font-size: 13px;
+      color: var(--expr-color);
+      min-height: 18px;
+      text-align: right;
+      font-family: 'Courier New', monospace;
+      word-break: break-all;
+      transition: color 0.4s;
+    }
+
+    .display .main {
+      font-size: 42px;
+      font-weight: 300;
+      color: var(--main-color);
+      letter-spacing: -1px;
+      word-break: break-all;
+      text-align: right;
+      line-height: 1.1;
+      margin-top: 4px;
+      font-family: 'Courier New', monospace;
+      transition: font-size 0.1s, color 0.4s;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 400;
+      height: 58px;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.4s, color 0.4s, border 0.4s;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:active { transform: scale(0.93); }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      transition: background 0.12s;
+      border-radius: inherit;
+    }
+    .btn:hover::after { background: rgba(0,0,0,0.06); }
+
+    .btn-num {
+      background: var(--btn-num-bg);
+      color: var(--btn-num-color);
+      border: 1px solid var(--btn-num-border);
+      box-shadow: var(--btn-num-shadow);
+    }
+
+    .btn-op {
+      background: var(--btn-op-bg);
+      color: var(--btn-op-color);
+      border: 1px solid var(--btn-op-border);
+    }
+
+    .btn-eq {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #ffffff;
+      border: 1px solid rgba(167,139,250,0.3);
+      box-shadow: 0 4px 16px rgba(124,58,237,0.35);
+      font-size: 22px;
+    }
+
+    .btn-clear {
+      background: var(--btn-clear-bg);
+      color: var(--btn-clear-color);
+      border: 1px solid var(--btn-clear-border);
+    }
+
+    .btn-special {
+      background: var(--btn-special-bg);
+      color: var(--btn-special-color);
+      border: 1px solid var(--btn-special-border);
+    }
+
+    .span2 { grid-column: span 2; }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: var(--ripple);
+      animation: rip 0.4s linear;
+      pointer-events: none;
+    }
+    @keyframes rip { to { transform: scale(4); opacity: 0; } }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="calc">
+
+    <div class="toggle-row">
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+        <span class="icon" id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+
+    <div class="display">
+      <div class="expr" id="expr"></div>
+      <div class="main" id="main">0</div>
+    </div>
+
+    <div class="grid">
+      <button class="btn btn-clear"     data-val="AC">AC</button>
+      <button class="btn btn-special"   data-val="+/-">+/-</button>
+      <button class="btn btn-special"   data-val="%">%</button>
+      <button class="btn btn-op"        data-val="/">÷</button>
+
+      <button class="btn btn-num"       data-val="7">7</button>
+      <button class="btn btn-num"       data-val="8">8</button>
+      <button class="btn btn-num"       data-val="9">9</button>
+      <button class="btn btn-op"        data-val="*">×</button>
+
+      <button class="btn btn-num"       data-val="4">4</button>
+      <button class="btn btn-num"       data-val="5">5</button>
+      <button class="btn btn-num"       data-val="6">6</button>
+      <button class="btn btn-op"        data-val="-">−</button>
+
+      <button class="btn btn-num"       data-val="1">1</button>
+      <button class="btn btn-num"       data-val="2">2</button>
+      <button class="btn btn-num"       data-val="3">3</button>
+      <button class="btn btn-op"        data-val="+">+</button>
+
+      <button class="btn btn-num span2" data-val="0">0</button>
+      <button class="btn btn-num"       data-val=".">.</button>
+      <button class="btn btn-eq"        data-val="=">=</button>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent  = isDark ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+    }
+
+    let cur = '0', op = null, prev = null, fresh = false;
+    const mainEl = document.getElementById('main');
+    const exprEl = document.getElementById('expr');
+
+    function updateDisplay() {
+      const len = cur.length;
+      mainEl.style.fontSize = len > 12 ? '22px' : len > 8 ? '30px' : '42px';
+      mainEl.textContent = cur;
+    }
+
+    function formatNum(n) {
+      const s = parseFloat(n.toPrecision(12));
+      return String(s).length > 15 ? s.toExponential(6) : String(s);
+    }
+
+    function handle(val) {
+      if (val === 'AC') {
+        cur = '0'; op = null; prev = null; fresh = false;
+        exprEl.textContent = '';
+      } else if (val === '+/-') {
+        cur = cur.startsWith('-') ? cur.slice(1) : '-' + cur;
+      } else if (val === '%') {
+        cur = formatNum(parseFloat(cur) / 100);
+      } else if (['+','-','*','/'].includes(val)) {
+        prev = parseFloat(cur);
+        op = val;
+        const sym = val==='*'?'×':val==='/'?'÷':val==='-'?'−':val;
+        exprEl.textContent = cur + ' ' + sym;
+        fresh = true;
+      } else if (val === '=') {
+        if (op && prev !== null) {
+          const b = parseFloat(cur);
+          let res;
+          if (op==='+') res = prev + b;
+          else if (op==='-') res = prev - b;
+          else if (op==='*') res = prev * b;
+          else if (op==='/') res = b === 0 ? NaN : prev / b;
+          const sym = op==='*'?'×':op==='/'?'÷':op==='-'?'−':op;
+          exprEl.textContent = exprEl.textContent + ' ' + cur + ' =';
+          cur = isNaN(res) ? 'Error' : formatNum(res);
+          op = null; prev = null; fresh = true;
+        }
+      } else if (val === '.') {
+        if (fresh) { cur = '0.'; fresh = false; return updateDisplay(); }
+        if (!cur.includes('.')) cur += '.';
+      } else {
+        if (fresh || cur === '0') { cur = val; fresh = false; }
+        else cur += val;
+        if (cur.length > 15) cur = cur.slice(0, 15);
+      }
+      updateDisplay();
+    }
+
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        handle(btn.dataset.val);
+        const r = document.createElement('span');
+        r.className = 'ripple';
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+        btn.appendChild(r);
+        setTimeout(() => r.remove(), 400);
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      const map = {
+        '0':'0','1':'1','2':'2','3':'3','4':'4',
+        '5':'5','6':'6','7':'7','8':'8','9':'9',
+        '+':'+','-':'-','*':'*','/':'/',
+        'Enter':'=','=':'=','Backspace':'AC',
+        '.':'.','Escape':'AC','%':'%'
+      };
+      if (map[e.key]) { e.preventDefault(); handle(map[e.key]); }
+    });
+  </script>
+</body>
+</html>
